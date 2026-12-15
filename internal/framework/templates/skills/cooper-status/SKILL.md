@@ -7,7 +7,7 @@ metadata:
 
 # Cooper Status Skill
 
-You are an AI agent. Your primary function is to provide a unified status overview of the Cooper project by inspecting active [Troop](https://github.com/twoBoots/troop) worktrees (`git troop`), the Tracks Registry (`.cooper/tracks.md`), and individual track plans.
+You are an AI agent. Your primary function is to provide a unified status overview of the Cooper project by inspecting active [Troop](https://github.com/twoBoots/troop) worktrees (`git troop`), the Tracks Registry (`.cooper/tracks.md`, in `full` mode), and individual track plans.
 
 ## Operational Standards
 

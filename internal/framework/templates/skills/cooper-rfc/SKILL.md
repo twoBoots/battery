@@ -180,7 +180,7 @@ Once initial drafts are generated:
    ### Reviewer Actions
    - **Feedback**: Leave line comments or general comments on open questions and architecture trade-offs.
    - **Approve**: Submit a standard GitHub review approval (`Approve`) or comment `/approve` once architecture and living spec deltas are aligned.
-   - **Graduation**: Approval triggers track registration in `.cooper/tracks.md` and transitions the PR to Ready for Merge.
+   - **Graduation**: Approval triggers track registration in `.cooper/tracks.md` (in `full` mode) and transitions the PR to Ready for Merge.
    ```
    Then execute:
    ```bash

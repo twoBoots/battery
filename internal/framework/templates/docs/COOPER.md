@@ -37,7 +37,7 @@ your-project/
 │   │       ├── plan.md                # TDD execution roadmap with status markers [ ]
 │   │       ├── metadata.json          # Track metadata and timestamps
 │   │       └── spec-deltas/           # Requirement diffs (+ added, - removed)
-│   └── archive/                       # HISTORICAL COMPLETED TRACKS
+│   └── archive/                       # HISTORICAL COMPLETED TRACKS (full mode only)
 ├── .worktrees/                        # Isolated Git worktrees for active tracks
 └── AGENTS.md                          # Universal agent guidelines
 ```
@@ -54,7 +54,7 @@ Cooper cleanly isolates architectural design from tactical code execution:
    - For epics, major refactors, multi-system changes, or initiatives requiring team consensus.
    - Spawns `.worktrees/rfc-<name>`, drafts `rfc.md` + cross-capability `spec-deltas/`, and opens a **Draft Pull Request** with structured reviewer guidance.
    - Review loop synthesizes PR discussions and automatically detects approval via GitHub Native Review (`reviewDecision == "APPROVED"`) or `/approve` comment triggers.
-   - Upon approval, the agent registers decomposed child tracks in `.cooper/tracks.md`, transitions the PR to Ready for Review (`gh pr ready`), and pauses for human maintainer merge to `main`.
+   - Upon approval, the agent registers decomposed child tracks in `.cooper/tracks.md` (`full` mode only; in `baseline` mode they are tracked in the PR body and GitHub Issues/PRs), transitions the PR to Ready for Review (`gh pr ready`), and pauses for human maintainer merge to `main`.
 2. **Downstream Execution (`cooper-new-track` & `workflow.md`)**:
    - For single-capability features, bug fixes, or child tracks decomposed from an approved RFC.
    - Spawns `.worktrees/<track_id>`, drafts tactical `plan.md` and spec deltas, runs strict TDD (Red -> Green -> Refactor), records Git Notes, and syncs checkpoints.
