@@ -17,10 +17,11 @@ your-project/
 │       ├── cooper-review/SKILL.md     # Code & spec delta review
 │       └── cooper-status/SKILL.md     # Worktrees & track overview
 ├── .cooper/
+│   ├── config.json                    # Repository mode: {"mode": "baseline"} (default) or {"mode": "full"}
 │   ├── index.md                       # Handshake index (Single Source of Truth)
 │   ├── COOPER.md                      # Cooper SDD reference manual & cheatsheet
 │   ├── TROOP.md                       # Troop worktree reference manual
-│   ├── tracks.md                      # Tracks Registry
+│   ├── tracks.md                      # Tracks Registry (full mode only)
 │   ├── definition/                    # Project-wide baseline definitions
 │   │   ├── product.md                 # Product vision & requirements
 │   │   ├── product-guidelines.md      # UX, design, and product quality standards
@@ -106,9 +107,11 @@ At the end of each Phase in `plan.md`:
 
 ### 6. Code Review, Pull Request & Teardown (`cooper-review`)
 1. Review implementation against Spec Deltas and styleguides.
-2. Submit PR via GitHub CLI: `gh pr create --body-file prbody.md`.
-3. Once merged, Spec Deltas integrate into `.cooper/specs/` and active tracks move to `.cooper/archive/`.
-4. Teardown the isolated worktree:
+2. Submit PR via GitHub CLI: `gh pr create --body-file prbody.md` (in `baseline` mode, `cooper-review` distils `proposal.md` and `design.md` into the PR body as the durable rationale record).
+3. In the final pre-merge commit (after review approval), sync `origin/main` and apply Spec Deltas into `.cooper/specs/`:
+   - **`baseline` mode (default):** Delete `.cooper/active/<track_id>/` in the final pre-merge commit so track files never enter `main`'s tree.
+   - **`full` mode:** Move `.cooper/active/<track_id>/` to `.cooper/archive/<track_id>/` in the final pre-merge commit.
+4. Teardown the isolated worktree after PR merge:
    ```bash
    git agent-stop <track_id>
    ```
@@ -123,4 +126,5 @@ At the end of each Phase in `plan.md`:
 | **Cooper Reference** | `.cooper/COOPER.md` | Spec-Driven Development (SDD) & track lifecycle cheatsheet |
 | **[Troop](https://github.com/twoBoots/troop)** | `.cooper/TROOP.md` | Git worktree isolation (`git agent-start`, `git troop`, `git agent-stop`) |
 | **Workflow** | `.cooper/definition/workflow.md` | Project-specific quality and operational governance |
+| **Mode Config** | `.cooper/config.json` | Repository mode (`baseline` default or `full` audit opt-in) |
 | **Handshake** | `.cooper/index.md` | Single source of truth index linking project context |
