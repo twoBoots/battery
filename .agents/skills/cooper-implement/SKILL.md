@@ -155,7 +155,7 @@ git push origin <track_id>
 Once all phases and tasks in `plan.md` are marked `[x]`:
 
 1. **Living Files Stand Alone Cleanup:**
-   - Before merging Spec Deltas (`.cooper/active/<track_id>/spec-deltas/`) into `.cooper/specs/<capability>/spec.md` or committing edits to `.cooper/definition/`, strip ticket/issue/PR/track numbers, decision or open-question markers (`D14`, `DEC-1`, `OQ-4`), and bare section numbers (replace section numbers with exact heading names). Any rationale link to a frozen archived track, approved/archived RFC, or frozen macro contract (file path + heading name) or open known-gap ticket citation MUST sit outside requirement text and scenario steps.
+   - Before merging Spec Deltas (`.cooper/active/<track_id>/spec-deltas/`) into `.cooper/specs/<capability>/spec.md` or committing edits to `.cooper/definition/`, strip ticket/issue/PR/track numbers, decision or open-question markers (`D14`, `DEC-1`, `OQ-4`), and bare section numbers (replace section numbers with exact heading names). Any rationale link to a frozen archived track, approved/archived RFC, or frozen macro contract (file path + heading name; in `baseline` mode, a commit permalink to the file + exact heading name, never a `.cooper/archive/` path) or open known-gap ticket citation MUST sit outside requirement text and scenario steps. In `baseline` mode, pin a permalink to the track's own files to a pushed commit from before the final pre-merge commit deletes `.cooper/active/<track_id>/`.
 2. **Update Metadata (and Registry in `full` mode):**
    - Update `metadata.json` status to `completed`.
    - In `full` mode only, update `.cooper/tracks.md` status to `[x]`. (In `baseline` mode, do not touch `.cooper/tracks.md`.)

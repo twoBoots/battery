@@ -74,7 +74,7 @@ Inside the worktree at `.cooper/active/<track_id>/` (using native file tools lik
    - Requirement diffs using standard GIVEN/WHEN/THEN syntax:
      - Lines prefixed with `+` for added requirements/scenarios.
      - Lines prefixed with `-` for removed/modified legacy behaviors.
-   - **Living Files Stand Alone:** Spec Deltas merge into `.cooper/specs/<capability>/spec.md`. Do not include ticket/issue/PR/track numbers, decision or open-question markers (`D14`, `DEC-1`, `OQ-4`), or bare section numbers (`§4.2`, `section 3`, including self-references - use exact heading names instead). Keep planning provenance in `proposal.md` and `design.md`. Outside requirement text, only rationale links to frozen archived tracks, approved/archived RFCs, or frozen macro contracts (file path + heading name) and open known-gap tickets (until resolved) are allowed.
+   - **Living Files Stand Alone:** Spec Deltas merge into `.cooper/specs/<capability>/spec.md`. Do not include ticket/issue/PR/track numbers, decision or open-question markers (`D14`, `DEC-1`, `OQ-4`), or bare section numbers (`§4.2`, `section 3`, including self-references - use exact heading names instead). Keep planning provenance in `proposal.md` and `design.md`. Outside requirement text, only rationale links to frozen archived tracks, approved/archived RFCs, or frozen macro contracts (file path + heading name; in `baseline` mode, a commit permalink to the file + exact heading name, never a `.cooper/archive/` path) and open known-gap tickets (until resolved) are allowed.
 4. **`metadata.json`**: Track ID, type, status (`new`), and creation timestamp.
 
 Present the proposal, design, and Spec Delta to the user for review. Revise until approved.

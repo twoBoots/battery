@@ -264,6 +264,40 @@ func TestFramework_BaselineModeAwareness(t *testing.T) {
 	}
 }
 
+// TestFramework_ModeAwareRationaleLinks verifies that embedded workflow.md and
+// the affected Cooper skills give mode-aware rationale-link guidance: full mode
+// links the .cooper/archive/ path, baseline mode links a commit permalink plus
+// the exact heading name.
+func TestFramework_ModeAwareRationaleLinks(t *testing.T) {
+	const permalinkClause = "a commit permalink to the file + exact heading name, never a `.cooper/archive/` path"
+	const archiveFlag = "never exists on a `baseline` `main`"
+
+	cases := map[string][]string{
+		"definition/workflow.md": {
+			"**`full` mode:** Link the archived file on `main` (e.g. `.cooper/archive/<track_id>/design.md#<Heading Name>`).",
+			"**`baseline` mode:** There is no `.cooper/archive/`",
+			"https://github.com/<org>/<repo>/blob/<commit_sha>/.cooper/active/<track_id>/design.md#<Heading Name>",
+		},
+		"skills/cooper-new-track": {permalinkClause},
+		"skills/cooper-rfc":       {permalinkClause},
+		"skills/cooper-implement": {permalinkClause},
+		"skills/cooper-review":    {permalinkClause, archiveFlag},
+		"skills/cooper-setup":     {permalinkClause, archiveFlag},
+	}
+
+	for name, needles := range cases {
+		content, err := GetTemplate(name)
+		if err != nil {
+			t.Fatalf("failed to read embedded template %s: %v", name, err)
+		}
+		for _, needle := range needles {
+			if !strings.Contains(content, needle) {
+				t.Errorf("embedded template %s is missing mode-aware rationale-link wording %q", name, needle)
+			}
+		}
+	}
+}
+
 // TestFramework_DocsAndWorkflowParity asserts that embedded COOPER.md and
 // workflow.md match their installed counterparts in .cooper/.
 func TestFramework_DocsAndWorkflowParity(t *testing.T) {

@@ -65,7 +65,8 @@ Analyze the implementation against:
    - Verify all new logic is covered with unit/integration tests and coverage meets target (>80%).
 5. **Living Files Stand Alone Compliance:**
    - Verify touched files in `.cooper/definition/`, `.cooper/specs/` (root and barrels), and `.cooper/active/<track_id>/spec-deltas/` contain no ticket/issue/PR/track numbers, decision or open-question markers (`D14`, `DEC-1`, `OQ-4`), or bare section numbers (`§4.2`, `section 3`, including self-references - use exact heading names instead).
-   - Confirm rationale links to frozen archived tracks, approved/archived RFCs, or frozen macro contracts (file path + heading name) and open known-gap tickets sit outside requirement text and scenario steps.
+   - Confirm rationale links to frozen archived tracks, approved/archived RFCs, or frozen macro contracts (file path + heading name; in `baseline` mode, a commit permalink to the file + exact heading name, never a `.cooper/archive/` path) and open known-gap tickets sit outside requirement text and scenario steps.
+   - In `baseline` mode, confirm each rationale link is a commit permalink to a pushed commit that still carries the file, plus the exact heading name. Flag any rationale link into `.cooper/archive/`, which never exists on a `baseline` `main`.
 
 ---
 
