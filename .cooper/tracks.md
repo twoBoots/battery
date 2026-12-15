@@ -4,6 +4,10 @@ All active and completed Cooper tracks are registered below.
 
 ## Active Tracks
 
+- [ ] **Track: Synchronize Cooper Baseline vs Full Repository Modes & Upstream Skills**
+  - Worktree: `.worktrees/sync-cooper-baseline-modes`
+  - Link: [.cooper/active/sync-cooper-baseline-modes/index.md](./active/sync-cooper-baseline-modes/index.md)
+
 - [ ] **Track: Documentation Content Review & Iteration**
   - Worktree: `.worktrees/docs-content-review`
   - Link: [.cooper/active/docs-content-review/plan.md](./active/docs-content-review/plan.md)
