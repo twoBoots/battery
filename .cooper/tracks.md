@@ -4,6 +4,10 @@ All active and completed Cooper tracks are registered below.
 
 ## Active Tracks
 
+- [ ] **Track: Synchronize Cooper Mode-Aware Rationale Links**
+  - Worktree: `.worktrees/sync-cooper-rationale-links`
+  - Link: [.cooper/active/sync-cooper-rationale-links/plan.md](./active/sync-cooper-rationale-links/plan.md)
+
 - [ ] **Track: Documentation Content Review & Iteration**
   - Worktree: `.worktrees/docs-content-review`
   - Link: [.cooper/active/docs-content-review/plan.md](./active/docs-content-review/plan.md)
