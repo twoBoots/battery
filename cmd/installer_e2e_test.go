@@ -1,6 +1,8 @@
 package cmd_test
 
 import (
+	"encoding/json"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -101,4 +103,60 @@ func TestInstallScriptE2EForceOverwrite(t *testing.T) {
 	assert.Equal(t, config.StructureMultiRepo, overwrittenCfg.Structure)
 	require.Len(t, overwrittenCfg.Barrels, 1)
 	assert.Equal(t, "sibling-repo", overwrittenCfg.Barrels[0].Name)
+}
+
+func TestInstallScriptE2EForwardCooperModeFull(t *testing.T) {
+	tempDir := t.TempDir()
+
+	gitCmd := exec.Command("git", "init")
+	gitCmd.Dir = tempDir
+	require.NoError(t, gitCmd.Run())
+
+	installScript := getInstallScriptPath(t)
+	installCmd := exec.Command("bash", installScript, tempDir, "--non-interactive", "--mode", "full")
+	output, err := installCmd.CombinedOutput()
+	require.NoError(t, err, "install.sh --mode full failed: %s", string(output))
+
+	cfgBytes, err := os.ReadFile(filepath.Join(tempDir, ".cooper", "config.json"))
+	require.NoError(t, err, "expected .cooper/config.json to be created")
+	var cooperCfg struct {
+		Mode string `json:"mode"`
+	}
+	require.NoError(t, json.Unmarshal(cfgBytes, &cooperCfg))
+	assert.Equal(t, "full", cooperCfg.Mode)
+	assert.FileExists(t, filepath.Join(tempDir, ".cooper", "tracks.md"))
+	assert.DirExists(t, filepath.Join(tempDir, ".cooper", "archive"))
+}
+
+func TestInstallScriptE2EForwardCooperModeBaseline(t *testing.T) {
+	tempDir := t.TempDir()
+
+	gitCmd := exec.Command("git", "init")
+	gitCmd.Dir = tempDir
+	require.NoError(t, gitCmd.Run())
+
+	installScript := getInstallScriptPath(t)
+	installCmd := exec.Command("bash", installScript, tempDir, "--non-interactive", "--mode=baseline")
+	output, err := installCmd.CombinedOutput()
+	require.NoError(t, err, "install.sh --mode=baseline failed: %s", string(output))
+
+	cfgBytes, err := os.ReadFile(filepath.Join(tempDir, ".cooper", "config.json"))
+	require.NoError(t, err, "expected .cooper/config.json to be created")
+	var cooperCfg struct {
+		Mode string `json:"mode"`
+	}
+	require.NoError(t, json.Unmarshal(cfgBytes, &cooperCfg))
+	assert.Equal(t, "baseline", cooperCfg.Mode)
+	assert.NoFileExists(t, filepath.Join(tempDir, ".cooper", "tracks.md"))
+	assert.NoDirExists(t, filepath.Join(tempDir, ".cooper", "archive"))
+}
+
+func TestInstallScriptE2ERejectInvalidMode(t *testing.T) {
+	tempDir := t.TempDir()
+
+	installScript := getInstallScriptPath(t)
+	installCmd := exec.Command("bash", installScript, tempDir, "--non-interactive", "--mode", "invalid")
+	output, err := installCmd.CombinedOutput()
+	require.Error(t, err, "expected install.sh to fail on invalid --mode")
+	assert.Contains(t, string(output), "Invalid mode")
 }

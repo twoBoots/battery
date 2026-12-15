@@ -10,9 +10,17 @@
 6. **High Code Coverage:** Aim for >80% code coverage for all modules.
 7. **User Experience First:** Every decision should prioritize user experience and explicit requirements.
 8. **Non-Interactive & CI-Aware:** Prefer non-interactive commands. Use `CI=true` for watch-mode tools (tests, linters) to ensure single execution.
-9. **Upstream Architecture vs. Track Execution:** Major collaborative initiatives, epics, or cross-cutting architectural changes should first be planned and peer-reviewed upstream using `cooper-rfc`. Once approved and merged to `main`, decomposed child tracks registered in `.cooper/tracks.md` enter this Track Workflow for TDD implementation.
+9. **Upstream Architecture vs. Track Execution:** Major collaborative initiatives, epics, or cross-cutting architectural changes should first be planned and peer-reviewed upstream using `cooper-rfc`. Once approved and merged to `main`, decomposed child tracks (registered in `.cooper/tracks.md` in `full` mode) enter this Track Workflow for TDD implementation.
 10. **Interactive Question Tools:** Whenever gathering requirements, clarifying choices, or requesting user decisions/verifications, agents MUST invoke runtime interactive question tools (e.g. `ask_question`). Plain text markdown option lists in chat are strictly a fallback when no interactive tool is available.
 11. **Native File Tools Mandate:** Always use dedicated file tools (`view_file`, `write_to_file`, `replace_file_content`) for inspecting, creating, or editing workspace files. Shell heredocs, pipes, stream editors (`sed`, `awk`), and output redirections (`cat << 'EOF'`, `echo >`, `cat >`) are strictly prohibited for file creation/edits when native file tools are present.
+12. **Living Files Stand Alone:** Files in `.cooper/definition/` and `.cooper/specs/` (at the repo root and in every barrel) MUST stand alone. `.cooper/active/` and `.cooper/archive/` are exempt.
+    - **Forbidden:** Ticket, issue, PR, or track numbers; decision or open-question markers (numbered `D`, `DEC`, or `OQ` identifiers); and bare section numbers (section-symbol numbers or positional section references, including self-references - use exact heading names instead).
+    - **Non-Requirement Exceptions (Outside Requirement Text and Scenario Steps Only):**
+      1. **Rationale Links:** Link frozen archived tracks, approved or archived RFCs, or frozen macro contracts by file path and exact heading name (e.g. `.cooper/archive/<track_id>/design.md#<Heading Name>`).
+      2. **Open Known Gaps:** Cite the tracking ticket while the gap is open; remove the entry once the ticket ships.
+13. **Repository Mode (`.cooper/config.json`):** Repositories operate in either `baseline` mode (default) or `full` mode (audit opt-in), declared in `.cooper/config.json` (`{"mode": "baseline"}` or `{"mode": "full"}`):
+    - **`baseline` (default):** Only baseline definitions and living specs live on `main` (no `.cooper/archive/` or `.cooper/tracks.md`). Track files are committed on the track branch for remote backup, handoff, and review fixes, then deleted in the final pre-merge commit alongside applying `spec-deltas/` to `.cooper/specs/`.
+    - **`full` (audit opt-in):** Retains `.cooper/archive/` and `.cooper/tracks.md` on `main` for regulated or no-PR workflows requiring a permanent in-repo audit trail.
 
 ---
 
@@ -40,7 +48,7 @@
 │       ├── metadata.json          # Track metadata & status
 │       └── spec-deltas/           # Requirement diffs (+ added, - removed)
 │           └── auth-session/spec.md
-└── archive/                       # HISTORICAL COMPLETED TRACKS
+└── archive/                       # HISTORICAL COMPLETED TRACKS (full mode only)
     └── track_initial_setup_20260801/
 ```
 
@@ -142,8 +150,10 @@ Once all phases are complete:
    - Create temporary `prbody.md` detailing Track ID, work summary, requirement mappings, Spec Delta references, and verification steps.
    - Run `gh pr create --title "feat(cooper): <track_description>" --body-file prbody.md`.
    - Remove `prbody.md`.
-4. **Merge & Spec Delta Integration**:
-   - Upon PR approval and merge to `main`, Cooper automatically merges Spec Deltas (`.cooper/active/<track_id>/spec-deltas/`) into living capability specs (`.cooper/specs/`).
-   - Move active track to `.cooper/archive/`.
+4. **Final Pre-Merge Commit & Spec Delta Integration**:
+   - Keep `.cooper/active/<track_id>/` on the track branch through PR review fixes.
+   - Once approved, create the final pre-merge commit on the track branch: sync with `origin/main`, apply `.cooper/active/<track_id>/spec-deltas/` into `.cooper/specs/` (stripping ticket/issue/PR/track numbers, decision or open-question markers, and bare section numbers, replacing section numbers with exact heading names).
+   - **In `baseline` mode:** Distil `proposal.md` and `design.md` into the PR description and delete `.cooper/active/<track_id>/` in the final pre-merge commit so track files never enter `main`'s tree. Prefer squash-merge or merge-commit (merge-commit preserves Git Notes if pushed); avoid rebase-merge.
+   - **In `full` mode:** Move `.cooper/active/<track_id>/` to `.cooper/archive/<track_id>/` in the final pre-merge commit.
 5. **Teardown Worktree (`git agent-stop <track_id>`)**:
-   - Execute `git agent-stop <track_id>` to delete the `.worktrees/<track_id>` directory and local branch.
+   - After PR merge, execute `git agent-stop <track_id>` to delete the `.worktrees/<track_id>` directory and local branch.

@@ -26,10 +26,10 @@ You are an AI agent acting as a **Principal Software Engineer** and **Cooper Qua
 
 ## 1. Handshake & Context Initialization
 
-1. **Verify Handshake Index:** Locate `.cooper/index.md`.
+1. **Verify Handshake Index & Mode:** Locate `.cooper/index.md` and read `.cooper/config.json` (`baseline` or `full`).
 2. **Identify Track Context:**
    - Detect if working inside `.worktrees/<track_id>`.
-   - If in project root, read `.cooper/tracks.md` and active worktrees via `git troop`.
+   - If in project root, inspect active worktrees via `git troop` (and `.cooper/tracks.md` in `full` mode).
    - Confirm with the user which track is being reviewed.
 3. **Load Context Documents:**
    - Read `.cooper/active/<track_id>/proposal.md` and `design.md`.
@@ -63,6 +63,9 @@ Analyze the implementation against:
 4. **Test Suite & Coverage:**
    - Execute the test suite: `CI=true npm test` (or project equivalent).
    - Verify all new logic is covered with unit/integration tests and coverage meets target (>80%).
+5. **Living Files Stand Alone Compliance:**
+   - Verify touched files in `.cooper/definition/`, `.cooper/specs/` (root and barrels), and `.cooper/active/<track_id>/spec-deltas/` contain no ticket/issue/PR/track numbers, decision or open-question markers (`D14`, `DEC-1`, `OQ-4`), or bare section numbers (`§4.2`, `section 3`, including self-references - use exact heading names instead).
+   - Confirm rationale links to frozen archived tracks, approved/archived RFCs, or frozen macro contracts (file path + heading name) and open known-gap tickets sit outside requirement text and scenario steps.
 
 ---
 
@@ -105,17 +108,21 @@ Present findings in the following format:
   - **Manual Edit:** Allow user to make edits manually.
   - **Accept as Is:** Proceed to PR creation.
 
-### 4.2 Pull Request Preparation (`gh pr create`)
+### 4.2 Pull Request Preparation & Pre-Merge Finalisation (`gh pr create`)
 When the review passes:
-1. Generate `prbody.md` summarizing:
-   - Track ID and business intent.
-   - Summary of Spec Deltas (+ Added / - Removed requirements).
-   - List of completed phases and checkpoint commits.
-   - Verification test results.
+1. Generate `prbody.md`:
+   - **Required in `baseline` mode:** Distil `proposal.md` and `design.md` (business intent, architectural decisions, and trade-offs) into the PR description, because the PR body is the durable copy of the rationale after teardown. Record any durable architectural constraints directly in `.cooper/specs/` or `.cooper/definition/`.
+   - Include Track ID, summary of Spec Deltas (+ Added / - Removed requirements), completed phases/checkpoints, and verification test results.
 2. Prompt user to open PR:
    ```bash
    gh pr create --title "feat: <track_description>" --body-file prbody.md
    ```
-3. Advise on post-merge lifecycle:
-   - Upon PR merge into `main`, merge Spec Deltas into `.cooper/specs/`.
-   - Run `git agent-stop <track_id>` to teardown worktree.
+3. **Final Pre-Merge Commit (Mode-Aware):**
+   - Keep `.cooper/active/<track_id>/` on the branch while addressing any PR review fixes.
+   - Once review is approved, create the **final pre-merge commit** on the track branch:
+     1. Sync with `origin/main`.
+     2. Apply `.cooper/active/<track_id>/spec-deltas/` directly into `.cooper/specs/` (enforcing Living Files Stand Alone).
+     3. **In `baseline` mode:** Delete `.cooper/active/<track_id>/` in the same final pre-merge commit so track files never enter `main`'s tree. Prefer squash-merge or merge-commit (merge-commit preserves Git Notes if pushed); avoid rebase-merge.
+     4. **In `full` mode:** Move `.cooper/active/<track_id>/` to `.cooper/archive/<track_id>/` in the same final pre-merge commit so `main` stays atomic under branch protection.
+4. **Teardown:**
+   - After PR merge, run `git agent-stop <track_id>` to teardown the worktree.

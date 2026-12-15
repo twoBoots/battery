@@ -20,26 +20,55 @@ TARGET_DIR="$(pwd)"
 NON_INTERACTIVE=false
 STRUCTURE_ARG=""
 FORCE_ARG=false
+COOPER_MODE_ARG=""
 
-for arg in "$@"; do
-    case "$arg" in
+while [ "$#" -gt 0 ]; do
+    case "$1" in
         --non-interactive|-y|--yes)
             NON_INTERACTIVE=true
+            shift
             ;;
         --force|-f|--overwrite)
             FORCE_ARG=true
+            shift
             ;;
         --structure=*|-s=*)
-            STRUCTURE_ARG="${arg#*=}"
+            STRUCTURE_ARG="${1#*=}"
+            shift
+            ;;
+        --mode)
+            if [ "$#" -lt 2 ]; then
+                echo "Error: --mode requires a value (baseline or full)." >&2
+                exit 1
+            fi
+            COOPER_MODE_ARG="$2"
+            shift 2
+            ;;
+        --mode=*)
+            COOPER_MODE_ARG="${1#--mode=}"
+            shift
             ;;
         -*)
             # Ignore other flags
+            shift
             ;;
         *)
-            TARGET_DIR="$arg"
+            TARGET_DIR="$1"
+            shift
             ;;
     esac
 done
+
+if [ -n "$COOPER_MODE_ARG" ]; then
+    case "$COOPER_MODE_ARG" in
+        baseline | full)
+            ;;
+        *)
+            echo "Error: Invalid mode '$COOPER_MODE_ARG'. Supported modes: baseline, full." >&2
+            exit 1
+            ;;
+    esac
+fi
 
 if [ "$CI" = "true" ]; then
     NON_INTERACTIVE=true
@@ -97,14 +126,22 @@ get_cooper_file() {
 
 # 1. Setup Cooper & Troop foundation
 echo "  [1/4] Setting up Cooper SDD & Troop worktree foundation..."
+COOPER_INSTALL_ARGS=()
+if [ -n "$COOPER_MODE_ARG" ]; then
+    COOPER_INSTALL_ARGS+=("--mode" "$COOPER_MODE_ARG")
+fi
+COOPER_INSTALL_ARGS+=("$TARGET_DIR")
+
 if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/../cooper/install.sh" ]; then
-    bash "$SCRIPT_DIR/../cooper/install.sh" "$TARGET_DIR" >/dev/null 2>&1 || true
+    bash "$SCRIPT_DIR/../cooper/install.sh" "${COOPER_INSTALL_ARGS[@]}" >/dev/null 2>&1 || true
 elif [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/../../cooper/install.sh" ]; then
-    bash "$SCRIPT_DIR/../../cooper/install.sh" "$TARGET_DIR" >/dev/null 2>&1 || true
+    bash "$SCRIPT_DIR/../../cooper/install.sh" "${COOPER_INSTALL_ARGS[@]}" >/dev/null 2>&1 || true
+elif [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/../../../cooper/install.sh" ]; then
+    bash "$SCRIPT_DIR/../../../cooper/install.sh" "${COOPER_INSTALL_ARGS[@]}" >/dev/null 2>&1 || true
 elif command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$COOPER_RAW_BASE_URL/install.sh" 2>/dev/null | bash -s "$TARGET_DIR" >/dev/null 2>&1 || true
+    curl -fsSL "$COOPER_RAW_BASE_URL/install.sh" 2>/dev/null | bash -s -- "${COOPER_INSTALL_ARGS[@]}" >/dev/null 2>&1 || true
 elif command -v wget >/dev/null 2>&1; then
-    wget -qO- "$COOPER_RAW_BASE_URL/install.sh" 2>/dev/null | bash -s "$TARGET_DIR" >/dev/null 2>&1 || true
+    wget -qO- "$COOPER_RAW_BASE_URL/install.sh" 2>/dev/null | bash -s -- "${COOPER_INSTALL_ARGS[@]}" >/dev/null 2>&1 || true
 fi
 
 # 2. Install Battery specifications & configuration files

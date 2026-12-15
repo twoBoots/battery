@@ -231,3 +231,65 @@ func TestFramework_SkillsParityWithInstalled(t *testing.T) {
 		}
 	}
 }
+
+// TestFramework_BaselineModeAwareness verifies that embedded Cooper skills,
+// COOPER.md, and workflow.md document configurable repository modes
+// (.cooper/config.json, baseline vs full) from Cooper PR #32.
+func TestFramework_BaselineModeAwareness(t *testing.T) {
+	checked := []string{
+		"skills/cooper-setup",
+		"skills/cooper-new-track",
+		"skills/cooper-implement",
+		"skills/cooper-review",
+		"skills/cooper-rfc",
+		"skills/cooper-status",
+		"docs/COOPER.md",
+		"definition/workflow.md",
+	}
+
+	for _, name := range checked {
+		content, err := GetTemplate(name)
+		if err != nil {
+			t.Fatalf("failed to read embedded template %s: %v", name, err)
+		}
+		needles := []string{"baseline", "full"}
+		if name != "skills/cooper-new-track" {
+			needles = append(needles, ".cooper/config.json")
+		}
+		for _, needle := range needles {
+			if !strings.Contains(content, needle) {
+				t.Errorf("embedded template %s is missing %q for Cooper repository mode support", name, needle)
+			}
+		}
+	}
+}
+
+// TestFramework_DocsAndWorkflowParity asserts that embedded COOPER.md and
+// workflow.md match their installed counterparts in .cooper/.
+func TestFramework_DocsAndWorkflowParity(t *testing.T) {
+	workspaceRoot := filepath.Join("..", "..")
+	for _, name := range []string{"docs/COOPER.md", "definition/workflow.md"} {
+		var targetPath string
+		for _, tmpl := range ListTemplates() {
+			if tmpl.Name == name {
+				targetPath = tmpl.TargetPath
+				break
+			}
+		}
+		if targetPath == "" {
+			t.Fatalf("template %s not found in catalog", name)
+		}
+		embeddedContent, err := GetTemplate(name)
+		if err != nil {
+			t.Fatalf("failed to read embedded template %s: %v", name, err)
+		}
+		installedPath := filepath.Join(workspaceRoot, targetPath)
+		installedData, err := os.ReadFile(installedPath)
+		if err != nil {
+			t.Fatalf("failed to read installed file %s: %v", installedPath, err)
+		}
+		if string(normalizeContent([]byte(embeddedContent))) != string(normalizeContent(installedData)) {
+			t.Errorf("installed file %s has drifted from embedded template %s", targetPath, name)
+		}
+	}
+}
