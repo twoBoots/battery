@@ -4,10 +4,6 @@ All active and completed Cooper tracks are registered below.
 
 ## Active Tracks
 
-- [ ] **Track: Synchronize Cooper Baseline vs Full Repository Modes & Upstream Skills**
-  - Worktree: `.worktrees/sync-cooper-baseline-modes`
-  - Link: [.cooper/active/sync-cooper-baseline-modes/index.md](./active/sync-cooper-baseline-modes/index.md)
-
 - [ ] **Track: Documentation Content Review & Iteration**
   - Worktree: `.worktrees/docs-content-review`
   - Link: [.cooper/active/docs-content-review/plan.md](./active/docs-content-review/plan.md)
@@ -23,6 +19,10 @@ All active and completed Cooper tracks are registered below.
 ---
 
 ## Completed Tracks
+
+- [x] **Track: Synchronize Cooper Baseline vs Full Repository Modes & Upstream Skills**
+  - Completed: 2026-12-15
+  - Spec: [.cooper/specs/documentation/spec.md](./specs/documentation/spec.md), [.cooper/specs/barrel-config/spec.md](./specs/barrel-config/spec.md)
 
 - [x] **Track: VitePress GitHub Pages Documentation Site**
   - Completed: 2026-09-15
