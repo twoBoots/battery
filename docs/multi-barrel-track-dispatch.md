@@ -114,10 +114,12 @@ Barrels execute their local TDD loops independently. At phase completion:
 3. Push checkpoint branch (`git push origin <track_id>`).
 
 ### Step 5: Merge, Living Spec Integration & Teardown
-When each barrel PR merges:
-1. Spec Deltas are merged into `.cooper/specs/<capability>/spec.md`.
-2. Active track moves to `.cooper/archive/<track_id>/`.
-3. Worktree canopy is cleaned up with `git agent-stop <track_id>`.
+Before each barrel PR merges (in the final pre-merge commit on the track branch):
+1. Spec Deltas are merged into `.cooper/specs/<capability>/spec.md` (keeping living specs standalone).
+2. Track artifacts are finalized according to the barrel's `.cooper/config.json` mode:
+   - **`baseline` mode (default):** `.cooper/active/<track_id>/` is deleted so track files never enter `main`, with `proposal.md` and `design.md` rationale distilled into the PR description.
+   - **`full` mode (audit opt-in):** Active track moves to `.cooper/archive/<track_id>/`.
+3. After PR merge, the worktree canopy is cleaned up with `git agent-stop <track_id>`.
 
 ## 💻 CLI Command Vision
 
