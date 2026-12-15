@@ -1,12 +1,13 @@
 {
   "track_id": "sync-cooper-rationale-links",
   "type": "chore",
-  "status": "new",
+  "status": "completed",
   "upstream": {
     "repo": "twoBoots/cooper",
     "pr": 35,
     "branch": "baseline-rationale-links",
     "sha": "e2336f7bdd7a75ec15588bfb2f627ae198c11aeb"
   },
-  "created_at": "2026-12-15T06:00:00Z"
+  "created_at": "2026-12-15T06:00:00Z",
+  "updated_at": "2026-12-15T06:30:00Z"
 }
