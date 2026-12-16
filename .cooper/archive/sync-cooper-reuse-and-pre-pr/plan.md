@@ -10,8 +10,8 @@
   - [x] Sub-task: Sync `COOPER.md` and `workflow.md` in `internal/framework/templates/` and `.cooper/`
   - [x] Sub-task: Update `docs/multi-barrel-track-dispatch.md` Step 5 for pre-PR finalisation
   - [x] Sub-task: Run `go test -count=1 -cover ./...`, `go vet ./...`, and `CI=true npm test` to confirm all tests pass (Green)
-- [~] Task: Phase 1 Verification & Checkpoint
+- [x] Task: Phase 1 Verification & Checkpoint [checkpoint: 3440194]
   - [x] Sub-task: Run `git fetch origin main` and verify workflow/spec sync
   - [x] Sub-task: Execute full test suite (`go test -count=1 -cover ./...`, `go vet ./...`, `CI=true npm test`) and verify coverage >80%
-  - [ ] Sub-task: Present manual verification plan and await user confirmation
-  - [ ] Sub-task: Commit phase checkpoint with Git Note and push to remote
+  - [x] Sub-task: Present manual verification plan and await user confirmation
+  - [x] Sub-task: Commit phase checkpoint with Git Note and push to remote

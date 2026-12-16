@@ -2,7 +2,7 @@
   "track_id": "sync-cooper-reuse-and-pre-pr",
   "title": "Sync Cooper Reuse Before Building and Pre-PR Track Finalisation",
   "type": "chore",
-  "status": "new",
+  "status": "completed",
   "created_at": "2026-12-16T13:55:00+11:00",
   "capabilities": [
     "documentation"
