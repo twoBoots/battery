@@ -20,6 +20,11 @@ All active and completed Cooper tracks are registered below.
 
 ## Completed Tracks
 
+- [x] **Track: Sync Cooper Reuse Before Building & Pre-PR Track Finalisation** (`sync-cooper-reuse-and-pre-pr`)
+  - Completed: 2026-12-16
+  - Archive: [.cooper/archive/sync-cooper-reuse-and-pre-pr/](./archive/sync-cooper-reuse-and-pre-pr/)
+  - Spec: [.cooper/specs/documentation/spec.md](./specs/documentation/spec.md)
+
 - [x] **Track: Synchronize Cooper Baseline vs Full Repository Modes & Upstream Skills**
   - Completed: 2026-12-15
   - Spec: [.cooper/specs/documentation/spec.md](./specs/documentation/spec.md), [.cooper/specs/barrel-config/spec.md](./specs/barrel-config/spec.md)

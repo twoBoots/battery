@@ -293,3 +293,176 @@ func TestFramework_DocsAndWorkflowParity(t *testing.T) {
 		}
 	}
 }
+
+// TestFramework_ReuseBeforeBuilding verifies that embedded Cooper workflow and
+// planning/review skills enforce the Reuse Before Building three-tier lookup
+// order and design/review checks from Cooper PR #37.
+func TestFramework_ReuseBeforeBuilding(t *testing.T) {
+	workflowContent, err := GetTemplate("definition/workflow.md")
+	if err != nil {
+		t.Fatalf("failed to read embedded template definition/workflow.md: %v", err)
+	}
+	lowerWorkflow := strings.ToLower(workflowContent)
+	requiredWorkflowPhrases := []string{
+		"reuse before building",
+		"the codebase",
+		"preferred libraries",
+		"declared dependency",
+		"transitive dependency",
+		"tech-stack change",
+		"design.md",
+	}
+	for _, phrase := range requiredWorkflowPhrases {
+		if !strings.Contains(lowerWorkflow, phrase) {
+			t.Errorf("definition/workflow.md missing Reuse Before Building phrase %q", phrase)
+		}
+	}
+
+	sectionIdx := strings.Index(lowerWorkflow, "reuse before building")
+	if sectionIdx != -1 {
+		section := lowerWorkflow[sectionIdx:]
+		codebaseIdx := strings.Index(section, "the codebase")
+		preferredIdx := strings.Index(section, "preferred libraries")
+		declaredIdx := strings.Index(section, "declared dependency")
+		if codebaseIdx != -1 && preferredIdx != -1 && declaredIdx != -1 {
+			if !(codebaseIdx < preferredIdx && preferredIdx < declaredIdx) {
+				t.Errorf("definition/workflow.md Reuse Before Building lookup order must be codebase -> preferred libraries -> declared dependency")
+			}
+		}
+	}
+
+	skillExpectations := map[string][]string{
+		"skills/cooper-new-track": {
+			"Reuse check",
+			"Reuse check: none",
+			"preferred libraries",
+			"declared dependencies",
+			"transitive",
+			"tech-stack change",
+		},
+		"skills/cooper-review": {
+			"Reuse Before Building",
+			"Reuse check",
+			"preferred librar",
+			"declared dependenc",
+			"transitive",
+		},
+	}
+
+	for tmplName, needles := range skillExpectations {
+		content, err := GetTemplate(tmplName)
+		if err != nil {
+			t.Fatalf("failed to read embedded template %s: %v", tmplName, err)
+		}
+		lower := strings.ToLower(content)
+		for _, needle := range needles {
+			if !strings.Contains(lower, strings.ToLower(needle)) {
+				t.Errorf("embedded template %s missing Reuse Before Building requirement %q", tmplName, needle)
+			}
+		}
+	}
+}
+
+// TestFramework_PrePRTrackFinalisation verifies that embedded Cooper skills,
+// workflow.md, and COOPER.md place track finalisation before gh pr create and
+// contain no obsolete post-approval pre-merge wording (Cooper PR #38).
+func TestFramework_PrePRTrackFinalisation(t *testing.T) {
+	forbidden := []string{
+		"pre-merge",
+		"through review fixes",
+		"through pr review fixes",
+	}
+
+	skillExpectations := map[string][]string{
+		"skills/cooper-review": {
+			"Pre-PR Finalisation",
+			"outside the repository",
+			"Pre-PR Finalisation Commit",
+			"without recreating `.cooper/active/<track_id>/`",
+			"gh pr create",
+		},
+		"skills/cooper-implement": {
+			"pre-PR finalisation",
+			"Do not open the PR before applying",
+		},
+		"skills/cooper-new-track": {
+			"deleted before opening the pull request",
+		},
+		"skills/cooper-setup": {
+			"deleted before opening the pull request",
+			"pre-PR spec-delta application",
+		},
+	}
+
+	for tmplName, required := range skillExpectations {
+		content, err := GetTemplate(tmplName)
+		if err != nil {
+			t.Fatalf("failed to read embedded template %s: %v", tmplName, err)
+		}
+		lower := strings.ToLower(content)
+		for _, needle := range required {
+			if !strings.Contains(content, needle) {
+				t.Errorf("embedded template %s missing pre-PR finalisation phrase %q", tmplName, needle)
+			}
+		}
+		for _, bad := range forbidden {
+			if strings.Contains(lower, bad) {
+				t.Errorf("embedded template %s still contains obsolete phrase %q", tmplName, bad)
+			}
+		}
+	}
+
+	reviewContent, err := GetTemplate("skills/cooper-review")
+	if err != nil {
+		t.Fatalf("failed to read embedded template skills/cooper-review: %v", err)
+	}
+	commitIdx := strings.Index(reviewContent, "Pre-PR Finalisation Commit")
+	prIdx := strings.Index(reviewContent, "gh pr create --title")
+	if commitIdx == -1 || prIdx == -1 || commitIdx >= prIdx {
+		t.Errorf("skills/cooper-review must place Pre-PR Finalisation Commit before gh pr create")
+	}
+
+	workflowContent, err := GetTemplate("definition/workflow.md")
+	if err != nil {
+		t.Fatalf("failed to read embedded template definition/workflow.md: %v", err)
+	}
+	workflowRequired := []string{
+		"deleted before opening the pull request",
+		"Pre-PR Finalization Commit",
+		"outside the repository",
+		"without recreating `.cooper/active/<track_id>/`",
+		"gh pr create",
+	}
+	lowerWorkflow := strings.ToLower(workflowContent)
+	for _, needle := range workflowRequired {
+		if !strings.Contains(workflowContent, needle) {
+			t.Errorf("definition/workflow.md missing pre-PR finalisation phrase %q", needle)
+		}
+	}
+	for _, bad := range forbidden {
+		if strings.Contains(lowerWorkflow, bad) {
+			t.Errorf("definition/workflow.md still contains obsolete phrase %q", bad)
+		}
+	}
+	finalIdx := strings.Index(workflowContent, "Pre-PR Finalization Commit")
+	ghIdx := strings.Index(workflowContent, "gh pr create --title")
+	if finalIdx == -1 || ghIdx == -1 || finalIdx >= ghIdx {
+		t.Errorf("definition/workflow.md must place Pre-PR Finalization Commit before gh pr create")
+	}
+
+	cooperDoc, err := GetTemplate("docs/COOPER.md")
+	if err != nil {
+		t.Fatalf("failed to read embedded template docs/COOPER.md: %v", err)
+	}
+	lowerCooperDoc := strings.ToLower(cooperDoc)
+	for _, bad := range forbidden {
+		if strings.Contains(lowerCooperDoc, bad) {
+			t.Errorf("docs/COOPER.md still contains obsolete phrase %q", bad)
+		}
+	}
+	cooperFinalIdx := strings.Index(cooperDoc, "pre-PR finalisation commit")
+	cooperPRIdx := strings.Index(cooperDoc, "gh pr create")
+	if cooperFinalIdx == -1 || cooperPRIdx == -1 || cooperFinalIdx >= cooperPRIdx {
+		t.Errorf("docs/COOPER.md must place pre-PR finalisation commit before gh pr create")
+	}
+}

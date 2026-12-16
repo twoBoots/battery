@@ -94,3 +94,22 @@ test('All local markdown links in docs/ resolve to existing files', () => {
     }
   }
 });
+
+test('Multi-barrel dispatch and Cooper docs specify pre-PR track finalisation without stale pre-merge wording', () => {
+  const checkedFiles = [
+    path.join(docsDir, 'multi-barrel-track-dispatch.md'),
+    path.join(repoRoot, '.cooper', 'COOPER.md'),
+    path.join(repoRoot, '.cooper', 'definition', 'workflow.md'),
+  ];
+
+  for (const file of checkedFiles) {
+    const content = fs.readFileSync(file, 'utf8');
+    const lower = content.toLowerCase();
+    const rel = path.relative(repoRoot, file);
+    assert.ok(!lower.includes('pre-merge'), `${rel} must not contain stale 'pre-merge' phrasing`);
+    assert.ok(
+      lower.includes('pre-pr'),
+      `${rel} must document pre-PR track finalisation`
+    );
+  }
+});

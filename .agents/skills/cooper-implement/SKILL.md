@@ -164,4 +164,5 @@ Once all phases and tasks in `plan.md` are marked `[x]`:
    - Execute: `git push origin <track_id>`.
 4. **Handoff to Review & PR:**
    - Inform user that all tasks are complete.
-   - Present next steps via interactive question tool (e.g. `ask_question`), asking if they want to execute a comprehensive code review via `cooper-review` or create a GitHub Pull Request (`gh pr create`).
+   - Present next steps via interactive question tool (e.g. `ask_question`), asking if they want to execute a comprehensive code review via `cooper-review` (which handles pre-PR finalisation before opening the PR) or finalise directly and open a GitHub Pull Request (`gh pr create`).
+   - Do not open the PR before applying `spec-deltas/` to `.cooper/specs/` and deleting `.cooper/active/<track_id>/` (`baseline` mode) or moving it to `.cooper/archive/<track_id>/` (`full` mode).
