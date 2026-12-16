@@ -1,7 +1,7 @@
 # Implementation Plan: Sync Cooper Reuse Before Building & Pre-PR Track Finalisation
 
 ## Phase 1: Regression Tests & Cooper Templates/Skills Sync
-- [ ] Task: Add Go and Node regression tests for Reuse Before Building and Pre-PR Track Finalisation (Red)
+- [~] Task: Add Go and Node regression tests for Reuse Before Building and Pre-PR Track Finalisation (Red)
   - [ ] Sub-task: Add `TestFramework_ReuseBeforeBuilding` and `TestFramework_PrePRTrackFinalisation` in `internal/framework/framework_test.go`
   - [ ] Sub-task: Add pre-PR finalisation documentation regression test in `tests/docs-guides.test.mjs`
   - [ ] Sub-task: Run `go test ./internal/framework/...` and `CI=true npm test` to confirm new tests fail (Red)
