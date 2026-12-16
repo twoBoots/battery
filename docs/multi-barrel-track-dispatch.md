@@ -114,12 +114,14 @@ Barrels execute their local TDD loops independently. At phase completion:
 3. Push checkpoint branch (`git push origin <track_id>`).
 
 ### Step 5: Merge, Living Spec Integration & Teardown
-Before each barrel PR merges (in the final pre-merge commit on the track branch):
-1. Spec Deltas are merged into `.cooper/specs/<capability>/spec.md` (keeping living specs standalone).
-2. Track artifacts are finalized according to the barrel's `.cooper/config.json` mode:
-   - **`baseline` mode (default):** `.cooper/active/<track_id>/` is deleted so track files never enter `main`, with `proposal.md` and `design.md` rationale distilled into the PR description.
-   - **`full` mode (audit opt-in):** Active track moves to `.cooper/archive/<track_id>/`.
-3. After PR merge, the worktree canopy is cleaned up with `git agent-stop <track_id>`.
+Before opening each barrel PR (in the pre-PR finalisation commit on the track branch):
+1. Draft the PR description outside the repository (distilling `proposal.md` and `design.md` rationale before deletion in `baseline` mode).
+2. Spec Deltas are merged into `.cooper/specs/<capability>/spec.md` (keeping living specs standalone) so reviewers see living spec diffs alongside code.
+3. Track artifacts are finalized according to the barrel's `.cooper/config.json` mode:
+   - **`baseline` mode (default):** `.cooper/active/<track_id>/` is deleted in the pre-PR finalisation commit so track files never appear in PR diffs or enter `main`.
+   - **`full` mode (audit opt-in):** Active track moves to `.cooper/archive/<track_id>/` in the pre-PR finalisation commit.
+4. Push the finalised branch and open the PR. Any PR review fixes commit directly to the branch (and `.cooper/specs/` if requirements change) without recreating `.cooper/active/<track_id>/`.
+5. After PR merge, the worktree canopy is cleaned up with `git agent-stop <track_id>`.
 
 ## 💻 CLI Command Vision
 

@@ -71,13 +71,13 @@ Classify repository state:
 
 ### 2.6 Workflow Configuration (`.cooper/definition/workflow.md`) & Repository Mode (`.cooper/config.json`)
 1. Prompt the user via interactive question tool (`ask_question`) to choose the repository mode and persist it in `.cooper/config.json` (`{"mode": "baseline"}` or `{"mode": "full"}`):
-   - **`baseline` (Recommended: clean `main` & PR diffs):** Only baseline definitions and living specs live on `main` (no `.cooper/archive/` or `.cooper/tracks.md`). Track files are committed on the track branch and deleted in the final pre-merge commit alongside applying `spec-deltas/` to `.cooper/specs/`.
+   - **`baseline` (Recommended: clean `main` & PR diffs):** Only baseline definitions and living specs live on `main` (no `.cooper/archive/` or `.cooper/tracks.md`). Track files are committed on the track branch and deleted before opening the pull request alongside applying `spec-deltas/` to `.cooper/specs/`.
    - **`full` (Audit opt-in):** Retains `.cooper/archive/` and `.cooper/tracks.md` on `main` for regulated or no-PR workflows requiring a permanent in-repo track trail.
 2. When switching an existing brownfield repository from `full` to `baseline`, update `.cooper/config.json` to `{"mode": "baseline"}` and remove `.cooper/tracks.md` and `.cooper/archive/` links from `.cooper/index.md`.
 3. Scaffolds `.cooper/definition/workflow.md` establishing:
    - TDD Red/Green/Refactor requirement.
    - Coverage threshold (>80%).
-   - Mode-aware track finalisation (pre-merge spec-delta application in both modes).
+   - Mode-aware track finalisation (pre-PR spec-delta application and track cleanup in both modes).
    - Phase sync (`git fetch origin main`) and checkpoint push (`git push origin <track_id>`).
    - Troop worktree isolation (`git agent-start <track_id>`, `git agent-stop <track_id>`).
 
