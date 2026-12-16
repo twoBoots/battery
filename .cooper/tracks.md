@@ -4,6 +4,10 @@ All active and completed Cooper tracks are registered below.
 
 ## Active Tracks
 
+- [ ] **Track: Sync Cooper Reuse Before Building & Pre-PR Track Finalisation** (`sync-cooper-reuse-and-pre-pr`)
+  - Worktree: `.worktrees/sync-cooper-reuse-and-pre-pr`
+  - Link: [.cooper/active/sync-cooper-reuse-and-pre-pr/index.md](./active/sync-cooper-reuse-and-pre-pr/index.md)
+
 - [ ] **Track: Documentation Content Review & Iteration**
   - Worktree: `.worktrees/docs-content-review`
   - Link: [.cooper/active/docs-content-review/plan.md](./active/docs-content-review/plan.md)
